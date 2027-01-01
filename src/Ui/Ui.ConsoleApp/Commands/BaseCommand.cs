@@ -1,7 +1,5 @@
-﻿namespace devdeer.tools.tocpm.Commands
+namespace devdeer.tools.tocpm.Commands
 {
-    using System.Diagnostics.CodeAnalysis;
-
     using Helpers;
 
     using Models;
@@ -23,7 +21,10 @@
         #region methods
 
         /// <inheritdoc />
-        public override int Execute(CommandContext context, DefaultSettings settings, CancellationToken cancellationToken)
+        public override int Execute(
+            CommandContext context,
+            DefaultSettings settings,
+            CancellationToken cancellationToken)
         {
             var path = settings.Path;
             if (!Directory.Exists(path))
@@ -45,7 +46,7 @@
                     {
                         // collect files
                         ctx.Spinner(Spinner.Known.Default);
-                        files = CoreLogic.CollectProjectFiles(path, "csproj");
+                        files = CoreLogic.CollectProjectFiles(path, ["csproj", "fsproj"]);
                         AnsiConsole.MarkupLine($"Found [bold yellow]{files.Length}[/] files.");
                         if (!files.Any())
                         {

@@ -1,4 +1,4 @@
-﻿namespace devdeer.tools.tocpm.Helpers
+namespace devdeer.tools.tocpm.Helpers
 {
     using System.Text;
     using System.Text.RegularExpressions;
@@ -14,37 +14,48 @@
         #region methods
 
         /// <summary>
-        /// Tries to detect all csproj files under a certain path.
+        /// Tries to detect all csproj/fsproj files under a certain path.
         /// </summary>
         /// <param name="path">The root path from which to start the search.</param>
-        /// <param name="ending">The file ending to search for.</param>
+        /// <param name="endings">The file endings to search for.</param>
         /// <returns>The list of file information found.</returns>
-        public static FileInfo[] CollectProjectFiles(string path, string ending)
+        public static FileInfo[] CollectProjectFiles(string path, string[] endings)
         {
             var dirInfo = new DirectoryInfo(path);
-            var result = dirInfo.GetFiles($"*.{ending}")
+            var result = endings.SelectMany(ending => dirInfo.GetFiles($"*.{ending}"))
                 .ToList();
             foreach (var subDir in dirInfo.GetDirectories())
             {
-                result.AddRange(CollectProjectFiles(subDir.FullName, ending));
+                result.AddRange(CollectProjectFiles(subDir.FullName, endings));
             }
             return result.ToArray();
         }
 
+        /// <summary>
+        /// Retrieves a formatted version of the given <paramref name="xml"/>.
+        /// </summary>
+        /// <param name="xml">The XML text to be formatted.</param>
+        /// <param name="writerSettings">The settings for the writer.</param>
+        /// <param name="readerSettings">The settings for the reader.</param>
+        /// <returns>The formatted XML.</returns>
         public static string FormatXml(
             this string xml,
             XmlWriterSettings writerSettings,
-            XmlReaderSettings? readerSettings = default)
+            XmlReaderSettings? readerSettings = null)
         {
             using (var textReader = new StringReader(xml))
-            using (var xmlReader = XmlReader.Create(textReader, readerSettings))
-            using (var textWriter = new StringWriter())
             {
-                using (var xmlWriter = XmlWriter.Create(textWriter, writerSettings))
+                using (var xmlReader = XmlReader.Create(textReader, readerSettings))
                 {
-                    xmlWriter.WriteNode(xmlReader, true);
+                    using (var textWriter = new StringWriter())
+                    {
+                        using (var xmlWriter = XmlWriter.Create(textWriter, writerSettings))
+                        {
+                            xmlWriter.WriteNode(xmlReader, true);
+                        }
+                        return textWriter.ToString();
+                    }
                 }
-                return textWriter.ToString();
             }
         }
 
@@ -101,7 +112,8 @@
                     {
                         while (reader.Read())
                         {
-                            if (reader.NodeType == XmlNodeType.Element && reader is { Name: "PackageReference", HasAttributes: true })
+                            if (reader.NodeType == XmlNodeType.Element && reader is
+                                    { Name: "PackageReference", HasAttributes: true })
                             {
                                 var version = reader.GetAttribute("Version");
                                 if (string.IsNullOrEmpty(version))
@@ -111,17 +123,12 @@
                                 }
                                 var info = new PackageInformation
                                 {
-                                    Name = reader.GetAttribute("Include") ?? throw new ApplicationException(
-                                        "Invalid csproj version reference. Include is missing."),
+                                    Name = reader.GetAttribute("Include") ?? throw new InvalidOperationException(
+                                        $"Invalid csproj/fsproj version reference on {file}: Include is missing."),
                                     Version = version,
                                     Xml = reader.ReadOuterXml()
                                 };
-                                if (!result.ContainsKey(info.Name))
-                                {
-                                    // just add this package to the results because it wasn't found before
-                                    result.Add(info.Name, info);
-                                }
-                                else
+                                if (!result.TryAdd(info.Name, info))
                                 {
                                     // replace the package in the results if the version is newer
                                     var currentVersion = result[info.Name].Version;
@@ -152,7 +159,7 @@
                 {
                     if (string.IsNullOrEmpty(file.DirectoryName))
                     {
-                        throw new ApplicationException(
+                        throw new InvalidOperationException(
                             $"Invalid file information for {file} -> directory name is missing.");
                     }
                     file.CopyTo(

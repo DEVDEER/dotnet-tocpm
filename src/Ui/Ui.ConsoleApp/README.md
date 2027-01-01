@@ -28,7 +28,7 @@ This should result in an output like this:
 
 ```shell
 tocpm -v
-1.0.1
+2.1.0
 ```
 
 ## Usage
