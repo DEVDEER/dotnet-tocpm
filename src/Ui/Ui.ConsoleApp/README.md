@@ -8,7 +8,7 @@ Switching to Nuget CPM can be a pain when it comes to bigger solutions containin
 
 ## Requirements
 
-The tool requires the .NET 9 runtime (or SDK) installed on the machine.
+The tool requires the .NET 10 runtime (or SDK) installed on the machine.
 
 ## Installation
 
@@ -93,5 +93,24 @@ execute:
 
 To actually perform the operation you first replace `simulate` by `execute`. This also gives you 2 more options (run `tocpm execute -h`):
 
--   `-f|--force` will prevent any confirmation from the user before executing the command.
--   `-b|--backup` will create a copy of each project file in its folder with the file ending `.bak`.
+- `-f|--force` will prevent any confirmation from the user before executing the command.
+- `-b|--backup` will create a copy of each project file in its folder with the file ending `.bak`.
+
+## About DEVDEER
+
+DEVDEER is a company from Magdeburg, Germany which is specialized in consulting, project management and development. We
+are very focussed on Microsoft Azure as a platform to run our products and solutions in the cloud. So all of our backend
+components usually runs in this environment and is developed using .NET. In the frontend area we are using react and a
+huge bunch of packages to build our UIs.
+
+You can find us online:
+
+[![Website](https://img.shields.io/badge/Website-devdeer.com-304CF4?style=for-the-badge&logo=google-chrome&logoColor=white)](https://devdeer.com)
+
+[![GitHub](https://img.shields.io/badge/GitHub-devdeer-1E2044?style=for-the-badge&logo=github)](https://github.com/devdeer)
+![GitHub Org's stars](https://img.shields.io/github/stars/devdeer?style=for-the-badge&color=dfb043)
+
+[![YouTube](https://img.shields.io/badge/YouTube-DEVDEER_STORIES-7CC3CD?style=for-the-badge&logo=youtube&logoColor=white&label=DEVDEER-STORIES)](https://m.youtube.com/@DEVDEER-STORIES)
+[![YouTube](https://img.shields.io/badge/YouTube-Real_Coding_Freaks-7CC3CD?style=for-the-badge&logo=youtube&logoColor=white&label=codingfreaks)](https://m.youtube.com/@real-codingfreaks)
+
+
