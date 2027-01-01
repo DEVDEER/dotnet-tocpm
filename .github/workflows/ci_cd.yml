@@ -1,0 +1,56 @@
+name: 'tocpm CI/CD'
+
+on:
+    pull_request:
+        branches: [main, release, develop]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: src/Ui/Ui.ConsoleApp
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+            - name: Setup .NET SDK
+              uses: actions/setup-dotnet@v6
+              with:
+                  dotnet-version: '10.0.x'
+            - name: Install dependencies
+              run: dotnet restore
+            - name: Build
+              run: dotnet build -c Release --no-restore
+            - name: Test
+              run: dotnet test -c Release --no-build --verbosity normal
+            - name: Pack
+              run: dotnet pack -c Release -o package
+            - name: Upload package
+              uses: actions/upload-artifact@v7
+              with:
+                  name: package
+                  path: src/Ui/Ui.ConsoleApp/package/*.nupkg
+                  if-no-files-found: error
+
+    release:
+        needs: build
+        if: github.base_ref == 'main' || github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+        environment: nuget
+        steps:
+            - name: Download package
+              uses: actions/download-artifact@v8
+              with:
+                  name: package
+                  path: package
+            - name: Setup .NET SDK
+              uses: actions/setup-dotnet@v6
+              with:
+                  dotnet-version: '10.0.x'
+            - name: Push
+              run: dotnet nuget push "./package/*.nupkg" -n --skip-duplicate --source https://api.nuget.org/v3/index.json --api-key "${{ secrets.NUGET_TOKEN }}"

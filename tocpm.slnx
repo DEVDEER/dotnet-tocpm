@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/Ui/">
+    <Project Path="src/Ui/Ui.ConsoleApp/Ui.ConsoleApp.csproj" />
+  </Folder>
+</Solution>
